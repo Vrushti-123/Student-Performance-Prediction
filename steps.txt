@@ -160,5 +160,13 @@ so, -e . --> this will trigger the setup.py file.
 
     - ECR_REPOSITORY_NAME:
         - its the name beside the URI that we had copied.
-        
+        (not the ENTIRE URI, till the last name part, dont include the name, it'll be included by the ECR_REPOSITORY_NAME)
 
+20) Commit the changes and then go to Actions --> Workflows and check the pipeline.
+21) Go to EC2 instances --> select our instance --> Go to Security 
+    - Go to security groups --> edit inbound rules
+    - Custom TCP, 8080, Custom, 0.0.0.0/ --> save rules
+
+AFTER project done --> ECR, EC2, Runner --> stop/delete them
+NOTE!!
+If the runner is offline --> Go to our EC2 inctance command prompt terminal and run the last command again: ".\run.cmd"
