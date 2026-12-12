@@ -8,6 +8,8 @@
     - type this in vsc terminal :
     - conda create -p venv python==3.8 -y
     - conda activate venv/
+    - or we can do: conda create --name studentperformance python=3.10 -y
+    - then: conda activate studentperformance
 
 3) Now we need to sync our folder with our github repo.
     - git init (in our vsc terminal)
@@ -23,7 +25,7 @@
 
 4) Setting up: Creating setup.py --> this will be responsible for creating/building my ML application as a package.
     we can install this package in our projects and use it.
-    then even deploy it in python py py --> anybody can install and use it.
+    then even deploy it in python pyPI --> anybody can install and use it.
     - create two files: setup.py and requirements.txt
     - create a folder called src
     - create a file inside src --> __init__.py
@@ -66,13 +68,15 @@ so, -e . --> this will trigger the setup.py file.
 
 12) Go to AWS Management Console online
     - Sign in to console
-    - Go to Elastic Beanstalk
+    - Go to Elastic Beanstalk (for creating our coding "pipeline")
+    So that whenever we make any changes to our code and commit it, it automatically gets deployed in our AWS Beanstalk.
+    Continuous Delivery piepline :)
     - Create application --> then from there, create environment.
 
     - Then search for "Codepipeline" in AWS Management console.
     - Codepipeline -> Pipelines -> create new pipeline
     - Select build custom pipeline. 
-    - then choose source provider --> GitHub via App
+    - then choose source provider --> GitHub via OuthApp --> then write our OWN GitHub repository name for connection.
     - then write connection name, then repo name. as: Vrushti-123/ML-Projects
     - default branch --> main
     - right now, skip build stage and test stage
@@ -95,4 +99,66 @@ so, -e . --> this will trigger the setup.py file.
     - docker push vrushti-123/student-performance-prediction:latest
     - we dont need docker compose rn.
 
-14) 
+14) After creating your Docker image, go to GitHub repo --> Actions --> New Workflow --> Under "Deployment" section --> Deploy to Amazon ECS --> configure
+    - we'll get a yaml file, copy paste it in our .github/workflows/main.yaml file
+
+15) Now, we'll configure our IAM User:
+    - AWS Management Console --> IAM User
+    - IAM --> Users --> Create user 
+    - Give name to user --> next
+    - For permissions: select "Attach policies directly", then give permissions: 
+        AmazonEC2FullAccess, and AmazonEC2ContainerRegisteryFullAccess
+    - A new user will get created, we can see the listed users, click on our created user
+    - We'll be directed to our user page --> go to "Security credentials" 
+    - Go to "Access key" --> create a new access key and download the .csv file (keep it handy)
+
+16) ECR (Elastic Container Registry)
+    - go to ECR --> Private Registry --> Repositories
+    - go to the listed created repository and copy the URI (it'll be present directly beside the name only)
+    - KEEP THIS HANDY!!
+
+17) EC2 Instance:
+    - AWS Management Console --> EC2 
+    - Go to instances (from the sidebar) --> Launch instance
+    - give it a name,  choose ubuntu, and create a new key-pair
+    - in network settings --> Allow all http,https,ssh traffic (basically tick all three boxes)
+    - then launch your instance, once done --> view all instances
+    - then click on our instance ID --> click on connect to instance (right nect to refresh icon)
+    - select "Connect to EC2 Instance" -->  a command prompt will open
+    - Write the following commands: 
+        sudo apt-get update -y
+        sudo apt-get upgrade
+        curl -fsSL https://get.docker.com -o get-docker.sh
+        sudo sh get-docker.sh
+        sudo usermod -aG docker ubuntu
+        newgrp docker
+        docker
+    
+18) Go to github --> Settings --> under "Code, planning, and automation" (in the side panel) --> under " Actions" --> Runners
+    (whenever we commit something, automatically this runner should get triggered and do the deployment process)
+    - create a new self-hosted runner
+    - execute the given lines of code in our EC2 command prompt window
+    - when asked for names by the cmd --> press Enter for deafault values for all,
+        just for the name for the "runner" write: self-hosted 
+    - at the end it'll say: "Listening for jobs" it means it listening for any push/pull or any such events/triggers.
+    - then go back to github, click on runners again and it'll show our "self-hosted" runner.
+    - clcik on that --> idle state currently.
+
+19) Go to github --> Settings --> under "Security and quality" --> Actions 
+    - Go to "New Repository Secrets"
+    - in our yaml file (.github/workflow/aws.yaml) --> there are 5 secerts that are required --> AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
+    (These will be found in our .csv that we had downloaded)
+    - Extract from there and enter their values and save them.
+    
+    (other are AWS_REGION, ECS_SERVICE, ECS_CLUSTER)
+    (basically, secrests are those which are written after either secrets. or env. )
+    - AWS_REGION: 
+        - it is "ap-southeast-2"
+
+    - ECR_LOGIN_URI: 
+        -its the URI that we kept handy from earlier.
+
+    - ECR_REPOSITORY_NAME:
+        - its the name beside the URI that we had copied.
+        
+
